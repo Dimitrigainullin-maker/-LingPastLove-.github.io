@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вожатый: Трудный день</title>
+<style>
+:root{
+  --bg1:#14213d; --bg2:#1d3557; --text:#f8f9fa; --muted:#c5cee0;
+  --orange:#ff9f1c; --green:#2ec4b6; --red:#ef476f; --yellow:#ffd166; --blue:#4d96ff; --pink:#ff6b9d;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px, 0.9vw + 9px, 28px)}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:radial-gradient(circle at 15% 10%,rgba(255,159,28,.18),transparent 40%),
+             radial-gradient(circle at 90% 90%,rgba(77,150,255,.22),transparent 45%),
+             linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;overflow-x:hidden;
+}
+.hidden{display:none!important}
+h1,h2,h3{margin:0 0 .5rem}
+h1{font-size:2.6rem;line-height:1.1}
+h2{font-size:1.5rem}
+h3{font-size:1.25rem}
+p{margin:.4rem 0}
+.panel{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:1.1rem;padding:1.1rem 1.3rem;backdrop-filter:blur(6px)}
+.btn{font:inherit;font-weight:800;border:0;border-radius:.9rem;padding:.7rem 1.2rem;cursor:pointer;background:var(--orange);color:#1b1b1b;box-shadow:0 .25rem 0 #b36b00;transition:transform .1s,filter .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(.15rem);box-shadow:0 .1rem 0 #b36b00}
+.btn.alt{background:rgba(255,255,255,.18);color:#fff;box-shadow:0 .25rem 0 rgba(0,0,0,.25)}
+.btn.good{background:var(--green);box-shadow:0 .25rem 0 #1b7f75;color:#062b27}
+.btn.big{font-size:1.25rem;padding:.9rem 1.7rem}
+.btn.small{font-size:.85rem;padding:.45rem .8rem;box-shadow:none}
+.btnrow{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.chip{display:inline-block;padding:.25rem .7rem;border-radius:2rem;background:rgba(255,255,255,.15);font-size:.85rem;font-weight:700;margin:0 .4rem .4rem 0}
+.chip.theme{background:var(--pink);color:#2a0a17}
+.chip.att{background:var(--yellow);color:#3a2a00}
+.chip.multi{background:var(--blue);color:#06204a}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem;flex-wrap:wrap;background:rgba(0,0,0,.25)}
+.brand{font-weight:900;font-size:1.15rem}
+#progress{display:flex;gap:.35rem;flex:1;min-width:10rem}
+.dot{flex:1;height:.6rem;border-radius:1rem;background:rgba(255,255,255,.2);max-width:3rem}
+.dot.first{background:var(--green)}.dot.retry{background:var(--yellow)}.dot.failed{background:var(--red)}.dot.skipped{background:#8d99ae}
+.dot.cur{outline:2px solid #fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.tools{display:flex;gap:.4rem}
+.tools button{font:inherit;border:0;border-radius:.6rem;background:rgba(255,255,255,.15);color:#fff;padding:.35rem .6rem;cursor:pointer}
+.tools button:hover{background:rgba(255,255,255,.3)}
+
+.screen{display:none;padding:1.2rem;max-width:105rem;margin:0 auto}
+.screen.active{display:block;animation:fadein .5s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:none}}
+
+/* Vasya */
+.vasya{display:flex;align-items:center;gap:1rem}
+.vface{font-size:4.5rem;line-height:1;width:6.5rem;height:6.5rem;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--yellow),var(--orange));box-shadow:0 .4rem 1rem rgba(0,0,0,.35);border:.25rem solid #fff}
+.vface.hop{animation:hop .6s ease}
+@keyframes hop{30%{transform:translateY(-.8rem) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+.vface.big{font-size:7rem;width:10rem;height:10rem}
+.vname{font-weight:900;color:var(--yellow);font-size:.9rem;margin-bottom:.25rem}
+.bubble{position:relative;background:#fff;color:#1c2541;border-radius:1rem;padding:.8rem 1rem;font-weight:600;font-size:1.05rem;line-height:1.35;flex:1}
+.bubble::before{content:'';position:absolute;left:-.6rem;top:1.4rem;border:.4rem solid transparent;border-right:.6rem solid #fff;border-left:0}
+.bubble.pop{animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+
+/* intro */
+.intro-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.lead{font-size:1.25rem;color:var(--muted)}
+.qrbox{background:#fff;border-radius:1rem;padding:.8rem;display:inline-block;margin:.5rem 0;line-height:0}
+.qrbox img,.qrbox canvas{max-width:100%;height:auto}
+.qr-ph{line-height:1.3;color:#333;font-weight:700;text-align:center;padding:2rem 1rem;min-width:11rem;font-size:1rem}
+.qrlink{font-size:.8rem;color:var(--muted);word-break:break-all}
+.voters{font-size:1.2rem;margin-top:.5rem}
+.voters b{color:var(--green);font-size:1.6rem}
+.netstatus{font-size:.9rem;margin:.4rem 0;color:var(--muted)}
+.urlsetup input{font:inherit;width:100%;padding:.5rem .7rem;border-radius:.6rem;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);color:#fff;margin:.3rem 0}
+.urlsetup small{color:var(--muted);display:block;margin-bottom:.3rem}
+.testlink{color:var(--yellow);font-size:.85rem}
+
+/* play */
+.play-grid{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:1.2rem;align-items:start}
+.sit-card{display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap}
+.sit-body{flex:1;min-width:15rem}
+.sit-text{font-size:1.6rem;font-weight:700;line-height:1.3}
+.meme{position:relative;width:min(100%,21rem);aspect-ratio:4/3;border-radius:1rem;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none;border:3px solid #fff;box-shadow:0 .4rem 1rem rgba(0,0,0,.35)}
+.meme .em{font-size:5.2rem;filter:drop-shadow(0 .3rem .3rem rgba(0,0,0,.4));text-align:center;line-height:1}
+.meme .cap{position:absolute;left:.4rem;right:.4rem;text-align:center;font-family:Impact,'Arial Black',sans-serif;text-transform:uppercase;color:#fff;font-size:1.1rem;line-height:1.05;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
+.meme .top{top:.4rem}.meme .bot{bottom:.4rem}
+.meme img{width:100%;height:100%;object-fit:cover}
+.options{display:grid;gap:.8rem;margin-top:1rem}
+.opt{position:relative;overflow:hidden;border-radius:1rem;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);padding:.9rem 1.1rem;display:grid;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;cursor:pointer;min-height:4rem;transition:border-color .3s}
+.opt:hover{border-color:var(--yellow)}
+.opt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(77,150,255,.6),rgba(77,150,255,.28));transition:width .6s ease}
+.opt>*:not(.fill){position:relative}
+.opt .letter{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--yellow);color:#222;font-weight:900;display:grid;place-items:center;font-size:1.2rem}
+.opt .txt{font-size:1.2rem;font-weight:600}
+.opt .num{font-weight:800;text-align:right;white-space:nowrap;font-size:1.1rem}
+.opt .num small{font-weight:600;opacity:.8}
+.options.locked .opt{pointer-events:none}
+.opt.correct{border-color:var(--green)}
+.opt.correct .fill{background:linear-gradient(90deg,rgba(46,196,182,.75),rgba(46,196,182,.35))}
+.opt.correct .letter{background:var(--green);color:#fff}
+.opt.correct .txt::after{content:' ✅'}
+.opt.wrong{border-color:rgba(239,71,111,.55);opacity:.85}
+.opt.wrong .fill{background:rgba(239,71,111,.4)}
+.opt.wrong .txt::after{content:' ❌'}
+.side{display:grid;gap:1rem;position:sticky;top:1rem}
+.timer{font-size:4rem;font-weight:900;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.timer.warn{color:var(--red);animation:pulse .5s infinite}
+.timerbar{height:.7rem;background:rgba(255,255,255,.2);border-radius:1rem;overflow:hidden;margin:.6rem 0}
+.timerbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red));transition:width .2s linear}
+.counts{text-align:center;font-size:1rem;color:var(--muted)}
+.counts b{color:#fff;font-size:1.2rem}
+.side .btnrow{margin-top:.7rem;justify-content:center}
+.qr-panel{text-align:center}
+.qr-panel h3{font-size:1rem}
+
+/* result */
+#resultPanel{margin-top:1.2rem;display:grid;gap:1rem}
+.verdict{display:flex;gap:1rem;align-items:center;border-width:3px}
+.verdict .v-emoji{font-size:3.6rem}
+.verdict.pass{border-color:var(--green);background:rgba(46,196,182,.18)}
+.verdict.retry,.verdict.none{border-color:var(--yellow);background:rgba(255,209,102,.15)}
+.verdict.fail,.verdict.skip{border-color:var(--red);background:rgba(239,71,111,.15)}
+.verdict.shake{animation:shake .6s}
+@keyframes shake{20%{transform:translateX(-.6rem)}40%{transform:translateX(.6rem)}60%{transform:translateX(-.4rem)}80%{transform:translateX(.4rem)}}
+.analysis{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.analysis ul,.analysis ol{margin:.3rem 0;padding-left:1.3rem}
+.analysis li{margin:.55rem 0;line-height:1.4;font-size:1.05rem}
+.analysis li b{color:var(--yellow)}
+.vquote{display:flex;gap:1rem;align-items:center;background:rgba(255,209,102,.15);border-color:var(--yellow)}
+.vquote .qe{font-size:3rem}
+.vquote p{font-size:1.2rem;font-style:italic;margin:0}
+.hintbox{background:rgba(77,150,255,.18);border-color:var(--blue)}
+
+/* finish */
+.finish{text-align:center;max-width:60rem;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem;margin:1.2rem 0}
+.stat{padding:1rem}
+.stat b{display:block;font-size:2.6rem}
+.stat span{color:var(--muted)}
+.rank{font-size:1.6rem;font-weight:800;color:var(--yellow);margin:.5rem 0}
+
+/* splash, confetti, toast, modal */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,#ff9f1c,#8a3b00);opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;padding:1rem}
+#splash.show{opacity:1;pointer-events:auto}
+#splash .splash-title{font-size:4rem;font-weight:900;text-shadow:0 .3rem 0 rgba(0,0,0,.3);animation:zoom .6s ease}
+#splash .splash-sub{font-size:1.8rem;margin-top:.6rem;opacity:.95}
+@keyframes zoom{from{transform:scale(.3) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+#confetti i{position:absolute;top:-2rem;width:.7rem;height:1.1rem;opacity:.9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(6rem);background:#fff;color:#1c2541;padding:.8rem 1.3rem;border-radius:2rem;font-weight:700;z-index:60;transition:transform .4s;max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#modal{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:1rem}
+#modal .box{background:#22305a;border:2px solid var(--blue);border-radius:1.2rem;padding:1.5rem;max-width:36rem;width:100%}
+#modal .hint{font-size:1.3rem;margin:.8rem 0}
+
+/* voter (phone) */
+#voter{min-height:100vh;padding:1rem;max-width:34rem;margin:0 auto;font-size:1.05rem}
+#voter h1{font-size:1.4rem;text-align:center}
+.v-status{text-align:center;font-size:.85rem;color:var(--muted);margin-bottom:.8rem}
+.v-status.ok{color:var(--green)}.v-status.bad{color:var(--red)}
+.v-meta{color:var(--yellow);font-weight:800;text-align:center}
+.v-timer{font-size:2.4rem;font-weight:900;text-align:center;margin:.3rem 0}
+.v-text{font-size:1.15rem;font-weight:700;margin:.6rem 0 1rem;line-height:1.35}
+.v-opts{display:grid;gap:.7rem}
+.v-opt{font:inherit;text-align:left;display:flex;gap:.8rem;align-items:center;padding:.9rem;border-radius:1rem;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;min-height:3.6rem}
+.v-opt b{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--yellow);color:#222;display:grid;place-items:center}
+.v-opt.sel{border-color:var(--green);background:rgba(46,196,182,.3)}
+.v-opt:disabled{opacity:.55}
+.v-thanks{margin-top:1rem;text-align:center;font-weight:800;color:var(--green)}
+.v-thanks small{color:var(--muted);font-weight:500}
+.v-wait{text-align:center;padding:3rem 1rem;font-size:1.3rem}
+.v-wait .big{font-size:4rem;display:block;margin-bottom:.5rem}
+
+@media (max-width:1000px){
+  .intro-grid,.play-grid,.analysis{grid-template-columns:1fr}
+  .side{position:static}
+  h1{font-size:2rem}
+  .sit-text{font-size:1.3rem}
+}
+@media (max-width:560px){
+  .screen{padding:.7rem}
+  .vface{width:4.5rem;height:4.5rem;font-size:3rem}
+  .meme{width:100%}
+  #splash .splash-title{font-size:2.4rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ХОСТ (главный экран) ============ -->
+<div id="host" class="hidden">
+  <header class="topbar">
+    <div class="brand">🏕️ Вожатый: Трудный день</div>
+    <div id="progress"></div>
+    <div class="tools">
+      <button id="btnSound" title="Звук">🔊</button>
+      <button id="btnBots" title="Тест: добавить 10 виртуальных голосов">🤖</button>
+      <button id="btnFs" title="Полный экран">⛶</button>
+      <button id="btnReset" title="Сбросить прогресс">♻</button>
+    </div>
+  </header>
+
+  <!-- Интро -->
+  <section id="screenIntro" class="screen">
+    <div class="intro-grid">
+      <div>
+        <h1>Вожатый: Трудный день</h1>
+        <p class="lead">Симулятор вожатского выживания. 10 ситуаций, голосование всем залом с телефонов, мемы и подробный разбор полётов.</p>
+        <div class="vasya" style="margin-top:1.2rem">
+          <div class="vface big">🧑‍🏫</div>
+          <div><div class="vname">Вожатый Вася</div><div class="bubble" id="introBubble"></div></div>
+        </div>
+        <div class="btnrow">
+          <button id="btnStart" class="btn big">▶ Начать игру</button>
+          <button id="btnContinue" class="btn big alt hidden">⏩ Продолжить</button>
+        </div>
+        <p style="color:var(--muted);margin-top:1rem">Правила: у каждой ситуации 60 секунд на голосование и до 3 попыток. Если больше половины зала выбрало верно — идём дальше.</p>
+      </div>
+      <div class="panel" style="text-align:center">
+        <h2>📱 Голосуем с телефонов</h2>
+        <p>Наведите камеру на QR-код</p>
+        <div id="qrIntro" class="qrbox"></div>
+        <div id="linkIntro" class="qrlink"></div>
+        <div class="voters">Подключено: <b id="votersIntro">0</b></div>
+        <div class="netstatus" id="netStatus">⏳ Подключаемся…</div>
+        <div class="urlsetup" id="urlSetup">
+          <small>Игра открыта как файл. Выложите её в интернет (GitHub Pages, Netlify Drop и т.п.) и вставьте адрес страницы:</small>
+          <input id="urlInput" placeholder="https://ваш-сайт/vozhatyi.html" inputmode="url">
+          <button id="urlSave" class="btn small alt">Сохранить адрес</button>
+        </div>
+        <p><a class="testlink" id="testLink" target="_blank" rel="noopener">🧪 Открыть окно участника (тест на этом устройстве)</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Игра -->
+  <section id="screenPlay" class="screen">
+    <div class="play-grid">
+      <div class="main">
+        <div class="panel sit-card">
+          <div class="meme" id="meme"></div>
+          <div class="sit-body">
+            <div><span class="chip theme" id="chipTheme"></span><span class="chip att" id="chipAttempt"></span><span class="chip multi hidden" id="chipMulti">Верных вариантов может быть больше одного</span></div>
+            <div class="sit-text" id="sitText"></div>
+          </div>
+        </div>
+        <div class="options" id="options"></div>
+        <div id="resultPanel" class="hidden"></div>
+      </div>
+      <aside class="side">
+        <div class="panel">
+          <div class="vasya">
+            <div class="vface">🧑‍🏫</div>
+            <div style="flex:1"><div class="vname">Вожатый Вася</div></div>
+          </div>
+          <div class="bubble" id="sideBubble" style="margin-top:.8rem"></div>
+        </div>
+        <div class="panel">
+          <div class="timer" id="timer">60</div>
+          <div class="timerbar"><i id="timerFill"></i></div>
+          <div class="counts">Проголосовало: <b id="votesCount">0</b> · Подключено: <b id="votersCount">0</b></div>
+          <div class="btnrow" id="playBtns">
+            <button id="btnEnd" class="btn small">⏹ Завершить голосование</button>
+            <button id="btnHint" class="btn small alt">🤷 Не знаю, подсказка</button>
+          </div>
+        </div>
+        <div class="panel qr-panel">
+          <h3>📱 Голосуйте с телефона</h3>
+          <div id="qrSide" class="qrbox"></div>
+          <div id="linkSide" class="qrlink"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Финал -->
+  <section id="screenFinish" class="screen">
+    <div class="finish">
+      <div class="vface big" style="margin:0 auto">🥳</div>
+      <h1 style="margin-top:1rem">Вы прошли все испытания!</h1>
+      <h2 style="color:var(--yellow)">Вы — настоящий вожатый! 🏆</h2>
+      <div class="rank" id="finRank"></div>
+      <div class="bubble" id="finishBubble" style="display:inline-block;margin:.5rem 0"></div>
+      <div class="stats" id="finStats"></div>
+      <div class="panel" style="display:inline-block;max-width:24rem;width:100%">
+        <div class="meme" id="finMeme" style="margin:0 auto"></div>
+      </div>
+      <div id="finSecret" class="rank hidden">🥚 Секретный уровень найден!</div>
+      <div class="btnrow" style="justify-content:center">
+        <button id="btnAgain" class="btn big">🔁 Играть снова</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ УЧАСТНИК (телефон) ============ -->
+<div id="voter" class="hidden">
+  <h1>🏕️ Вожатый: Трудный день</h1>
+  <div class="v-status" id="vStatus">Подключаемся…</div>
+  <div id="vBody"></div>
+</div>
+
+<div id="splash"></div>
+<div id="confetti"></div>
+<div id="toast"></div>
+<div id="modal" class="hidden"><div class="box" id="modalBox"></div></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   НАСТРОЙКИ
+   ===================================================================== */
+var TOTAL_MS = 60000;      // время на голосование
+var MAX_ATTEMPTS = 3;      // попыток на ситуацию
+var LETTERS = ['А','Б','В','Г'];
+var LS_KEY = 'vozhatyi_state_v1', LS_URL = 'vozhatyi_public_url', LS_VOTER = 'vozhatyi_voter_id';
+var QR_URLS = ['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'];
+var PEER_URLS = ['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+
+/* =====================================================================
+   ДАННЫЕ. Мемы: чтобы вставить настоящую картинку, впишите ссылку
+   или base64 в поле img у нужной ситуации (meme.img). Пока — заглушки.
+   ===================================================================== */
+var SITUATIONS = [
+{
+  id:1, theme:'Этика и родители', tags:['Этика','Работа с родителями','Медпункт'],
+  meme:{emoji:'🐱📱', top:'22:30. Не спится', bottom:'«Вожатый, дайте лекарство!»', c:['#355c7d','#6c5b7b'], img:''},
+  text:'22:30. Родитель звонит и требует передать ребёнку лекарство, потому что «он кашляет». Ребёнок спит.',
+  options:['Разбудить ребёнка и дать лекарство сразу','Передать лекарство через медсестру утром, зафиксировать в журнале','Послать родителя спать','Дать ребёнку своё лекарство'],
+  correct:[1],
+  hint:'Подумай: кто в лагере вообще имеет право давать лекарства — и что обязательно должно быть записано.',
+  quips:{0:'Будить спящего ребёнка ради кашля? Он тебе потом приснится. В кошмарах.',2:'Послать родителя — смело. Вакансия вожатого после этого тоже станет «свободной».',3:'Свои таблетки — это не забота, а повод для очень неприятной беседы с директором.'},
+  why:[
+    ['Этика границ','У вожатого есть рабочее время. 22:30 — это время, когда дети спят. Родители должны понимать, что экстренные вопросы решаются через медсестру или старшего вожатого, а не через личные звонки вожатому ночью.'],
+    ['Безопасность','Вожатый не имеет права давать лекарства детям. Это функция медперсонала. Даже если это «просто витамины», всё должно проходить через медсестру с фиксацией в журнале.'],
+    ['Документооборот','Любое лекарство, которое принимает ребёнок, должно быть зафиксировано. Это защита и для ребёнка, и для тебя. Если что-то пойдёт не так, у тебя будет документальное подтверждение.'],
+    ['Уважение к ребёнку','Если ребёнок спит, значит его организм восстанавливается. Будить его ради «кашля» без серьёзной причины — нарушение его права на отдых.']
+  ],
+  practice:[
+    'Утром передать лекарство медсестре',
+    'Записать в журнал: время, название препарата, дозировку, кто передал',
+    'Позвонить родителю и объяснить: «Лекарство приняли, передали медсестре, ребёнок под наблюдением»',
+    'Если родитель настаивает на срочности — перенаправить на старшего вожатого или медсестру',
+    'Если состояние ребёнка реально ухудшилось (температура, одышка, сильный кашель) — не ждать утра, а сразу отвести к дежурной медсестре'
+  ],
+  vasya:'Медсестра — твой лучший друг. И помни про границы: 22:30 — это не время для экстренных звонков, если ребёнок не в реанимации.'
+},
+{
+  id:2, theme:'Конфликты', tags:['Конфликтология','Работа с лидером','Тихий час'],
+  meme:{emoji:'🐱⚔️🐱', top:'Тихий час', bottom:'Но зарядка одна', c:['#f46036','#2e294e'], img:''},
+  text:'Тихий час. Два подростка дерутся из-за зарядки. Один — неформальный лидер отряда.',
+  options:['Разнять физически и поставить обоих в угол','Разговорить по отдельности, найти компромисс, дать зарядку по графику','Забрать зарядку и сказать «недостойны»','Позвать директора'],
+  correct:[1],
+  hint:'Конфликт из-за ресурса лечится системой, а не наказанием. И лидера не стоит унижать публично.',
+  quips:{0:'Угол — классика. Конфликт от этого не исчезнет, а лидер запомнит тебя надолго.',2:'«Недостойны» — звучит грозно. Но зарядка у тебя в кармане, а конфликт — по-прежнему в отряде.',3:'Директор в тихий час? Он сам хочет спать. Разбирайся сам, взрослый человек.'},
+  why:[
+    ['Методика разрешения конфликтов','Физическое разнимание и наказание («в угол») не решает проблему, а загоняет её внутрь. Дети озлобятся и конфликт повторится.'],
+    ['Работа с лидером','Неформальный лидер задаёт тон в отряде. Если ты публично его накажешь, он потеряет авторитет и может начать действовать против тебя. Если поговоришь наедине и признаешь его статус («Ты лидер, давай покажем пример»), он станет твоим союзником.'],
+    ['Поиск компромисса','Конфликт из-за зарядки — это конфликт из-за ресурса. Решение — создать систему (график), которая устранит причину конфликта навсегда.'],
+    ['Разговор по отдельности','Когда люди в конфликте, они на эмоциях. Разговор наедине позволяет каждому высказаться без страха осуждения и без необходимости «держать лицо» перед другом.']
+  ],
+  practice:[
+    'Разнять спокойно, без крика: «Ребята, тихий час — время отдыха. Давайте разберёмся»',
+    'Развести по разным углам комнаты, дать остыть 5 минут',
+    'Поговорить с каждым отдельно: «Что произошло? Почему тебе так важна зарядка именно сейчас?»',
+    'Собрать обоих вместе: «Давайте найдём решение. Как вам обоим будет удобно?»',
+    'Предложить график: «Зарядка живёт у меня. Кто первый просыпается — тот берёт. Или давайте сделаем график»',
+    'Обсудить с отрядом правило «тихого часа» и последствия его нарушения'
+  ],
+  vasya:'Конфликт — это не война, а возможность научиться договариваться. Лидерство не даёт права на агрессию.'
+},
+{
+  id:3, theme:'КТД и массовка', tags:['КТД','Адаптивность','Управление эмоциями'], multi:true,
+  meme:{emoji:'🏚️🕯️😱', top:'Свет выключили', bottom:'КТД через 10 минут', c:['#0b132b','#5c2a9d'], img:''},
+  text:'За 10 минут до старта КТД «Тайна заброшенного замка» отключают свет во всём корпусе.',
+  options:['Отменить мероприятие','Быстро переделать на «Тайну замка при свечах»','Паниковать вместе с детьми','Включить фонарики на телефонах и продолжить'],
+  correct:[1,3],
+  hint:'Отмена — не про вожатого. Подумай, как превратить проблему в фишку сюжета (подходящих вариантов может быть два).',
+  quips:{0:'Отменить КТД? Дети уже в костюмах, а ты — тот, кто отменил Новый год.',2:'Паника заразна. Через минуту паниковать будет весь корпус, включая тебя.'},
+  why:[
+    ['Адаптивность — ключевой навык вожатого','Мероприятие не должно отменяться из-за технических проблем. Дети ждали, готовились. Отмена — это разочарование и потеря доверия.'],
+    ['Креативность в рамках методики','КТД — это не просто развлечение, это воспитательный инструмент. Если ты можешь адаптировать сценарий под новые условия, ты показываешь детям, что проблемы — это не конец, а вызов.'],
+    ['Психологический момент','«Тайна замка при свечах» звучит даже круче оригинала! Ты превращаешь проблему в фишку. Дети запоминают именно такие «аварийные» мероприятия. А фонарики на телефонах — тоже рабочий вариант, если ты контролируешь ситуацию.'],
+    ['Управление эмоциями','Если ты паникуешь, паникуют дети. Если ты спокоен и шутишь, дети тоже расслабляются. Твоё состояние — это состояние отряда.']
+  ],
+  practice:[
+    'Спокойно объявить: «Ребята, у нас форс-мажор, но это только круче! Замок теперь настоящий заброшенный, без электричества!»',
+    'Быстро перестроить сценарий: вместо «найти карту при свете» → «найти карту на ощупь» или «при свете фонариков»',
+    'Использовать телефоны как фонарики (это безопасно, если ты контролируешь ситуацию)',
+    'Если есть свечи (и это безопасно) — использовать их для атмосферы',
+    'Превратить проблему в часть легенды: «Замок заколдован, свет погас из-за злого волшебника»'
+  ],
+  vasya:'Адаптивность — суперсила вожатого. Мем: «Когда всё идёт не по плану, но ты вожатый».'
+},
+{
+  id:4, theme:'Корпоративная этика', tags:['Корпоративная этика','Команда вожатых'],
+  meme:{emoji:'🥴☕', top:'Утренняя линейка', bottom:'Напарник: «Эта столовая — ужас!»', c:['#3d405b','#81b29a'], img:''},
+  text:'Твой напарник пришёл на линейку с похмелья и при детях критикует меню столовой.',
+  options:['Публично его отчитать','Мягко остановить, поговорить наедине позже','Поддержать его, чтобы не конфликтовать','Сделать вид, что ничего не происходит'],
+  correct:[1],
+  hint:'Дети не должны быть свидетелями разборок взрослых. Но и публичная порка — не метод.',
+  quips:{0:'Публичная порка коллеги — это не воспитание, а реалити-шоу «Вожатый против вожатого».',2:'Поддержать критику при детях? Поздравляю, вы теперь дуэт «Недовольные».',3:'«Ничего не вижу, ничего не слышу» — поза страуса. А проблема всё видит.'},
+  why:[
+    ['Корпоративная культура','Вожатые — это команда. Публичная критика коллеги разрушает авторитет всей команды в глазах детей. Если дети видят, что вожатые конфликтуют, они перестают им доверять.'],
+    ['Этика с детьми','Дети не должны слышать критику столовой, программы, других вожатых. Это подрывает их доверие к лагерю в целом. Если есть проблемы — они решаются внутри команды, не при детях.'],
+    ['Почему не публично отчитать','Твой напарник и так в плохом состоянии. Публичная порка унизит его, он озлобится, и ваша работа станет невозможной. Это не решение, а эскалация.'],
+    ['Почему не поддержать и не игнорировать','Если ты согласишься с критикой при детях, ты тоже подрываешь авторитет лагеря и поощряешь нездоровое поведение. А если промолчишь — дети подумают, что это нормально, и напарник продолжит в том же духе.']
+  ],
+  practice:[
+    'Мягко перебить: «Так, коллеги, давайте сосредоточимся на детях. Обсудим это позже»',
+    'Перевести тему на что-то нейтральное: «Итак, сегодня у нас план на день…»',
+    'После линейки поговорить наедине: «Слушай, я вижу, что ты не в форме. Давай разберёмся. Что случилось? Как я могу помочь?»',
+    'Если это систематическая проблема — обратиться к старшему вожатому',
+    'Если напарник действительно плохо себя чувствует — предложить ему отдохнуть, а ты подменишь'
+  ],
+  vasya:'Коллеги — это команда. Критика при детях недопустима, но и публичная порка не поможет. Поговори позже, наедине.'
+},
+{
+  id:5, theme:'Этика с детьми', tags:['Этика с детьми','Границы','Агрессия'],
+  meme:{emoji:'😝', top:'«Ты дурак!»', bottom:'Спокойствие. Только спокойствие.', c:['#ff6b9d','#4d96ff'], img:''},
+  text:'Ребёнок постоянно обзывает тебя «дураком» при всех.',
+  options:['Ответить тем же','Спокойно объяснить, что так делать нельзя, поговорить наедине','Игнорировать','Пожаловаться родителям'],
+  correct:[1],
+  hint:'Не опускайся до уровня обидчика и не делай из этого публичное шоу. Разговор — наедине.',
+  quips:{0:'Обзываться в ответ? Теперь вас двое «дураков»: один маленький, другой с дипломом.',2:'Игнор работает ровно до тех пор, пока ребёнок не придумает что-то погромче.',3:'Пожаловаться родителям — значит стать «ябедой». Минус доверие, плюс враг.'},
+  why:[
+    ['Этика взаимоотношений с детьми','Вожатый — это взрослый. Твоя задача — показывать пример, как реагировать на агрессию. Если ты ответишь тем же, ты покажешь, что агрессия — это нормально.'],
+    ['Почему не игнорировать','Если ты игнорируешь, ребёнок думает, что это работает. Он будет продолжать, потому что получает внимание (даже если ты делаешь вид, что не замечаешь, он видит, что ты напрягаешься).'],
+    ['Почему не жаловаться родителям','Это эскалация конфликта. Ребёнок почувствует, что ты «ябеда», и потеряет к тебе доверие. Плюс родители могут занять оборонительную позицию.'],
+    ['Почему поговорить наедине','Публичное наказание унизит ребёнка, и он будет мстить. Разговор наедине показывает, что ты уважаешь его достоинство, но не приемлешь такое поведение.']
+  ],
+  practice:[
+    'В момент оскорбления спокойно сказать: «Мне неприятно, когда ты так говоришь. Давай поговорим позже»',
+    'Не реагировать эмоционально, не повышать голос',
+    'После мероприятия подойти: «Слушай, я заметил, что ты меня обзываешь. Что случилось? Я что-то сделал не так?»',
+    'Выслушать ребёнка. Возможно, у него проблемы дома, в школе, или он просто проверяет границы',
+    'Объяснить: «Я понимаю, что ты злишься. Но обзываться — не окей. Давай договоримся: если тебя что-то не устраивает, ты говоришь мне напрямую»',
+    'Установить последствия: «Если это повторится, я буду вынужден ограничить твоё участие в мероприятии»'
+  ],
+  vasya:'Дети проверяют границы. Твоя задача — показать, что ты взрослый, который не скатывается на их уровень.'
+},
+{
+  id:6, theme:'Конфликты и буллинг', tags:['Конфликты','Буллинг','Групповая динамика'],
+  meme:{emoji:'🤫👀', top:'Они шепчутся', bottom:'А он сидит один', c:['#2b2d42','#8d99ae'], img:''},
+  text:'В отряде появилась группа детей, которая игнорирует одного ребёнка.',
+  options:['Заставить всех дружить силой','Провести КТД на сплочение, поговорить с лидером группы','Ничего не делать, само рассосётся','Перевести ребёнка в другой отряд'],
+  correct:[1],
+  hint:'Буллинг — групповая динамика: работать нужно с группой и её лидером, а не силой.',
+  quips:{0:'«Дружите, я сказал!» — самая короткая дорога к тайному бойкоту.',2:'«Само рассосётся» — любимая фраза перед большими проблемами.',3:'Перевести жертву — значит наказать пострадавшего. Лайфхак для тех, кто хочет сделать хуже.'},
+  why:[
+    ['Буллинг — это не «детские шалости»','Игнорирование (бойкот) — это форма психологического насилия. Если ты ничего не сделаешь, ребёнок будет страдать, и это повлияет на его психику.'],
+    ['Почему не заставить силой','«Давайте все дружить!» не работает. Дети чувствуют фальшь и будут игнорировать ребёнка ещё сильнее, но уже тайно.'],
+    ['Почему не перевести','Это наказание жертвы. Ребёнок подумает: «Со мной что-то не так, меня везде отвергают». Это травмирует.'],
+    ['Работа с группой и лидером','Буллинг — это групповая динамика. Нужно работать со всей группой. КТД на сплочение помогает создать атмосферу, где игнорирование становится «не круто». Группа обычно следует за лидером: договорись с ним — и группа последует за ним.']
+  ],
+  practice:[
+    'Поговорить с ребёнком наедине: «Я вижу, что тебе тяжело. Это не твоя вина. Я помогу»',
+    'Поговорить с лидером группы: «Я заметил, что вы не общаетесь с [имя]. Почему? Что произошло?»',
+    'Выяснить причину: возможно, ребёнок сделал что-то, что группа не приняла, или он просто «другой»',
+    'Провести КТД на сплочение: игры, где нужно работать в разных составах, где ребёнок оказывается в сильной позиции',
+    'Обсудить с отрядом тему бойкота: «Что это такое? Почему это плохо? Как мы можем поддержать друг друга?»',
+    'Наблюдать за динамикой, вмешиваться, если ситуация повторяется'
+  ],
+  vasya:'Буллинг — это не «детские шалости». Но и сила не поможет. Нужна работа с группой и лидером.'
+},
+{
+  id:7, theme:'Массовка', tags:['Массовка','План Б','Безопасность'],
+  meme:{emoji:'⛈️🏟️', top:'Ливень', bottom:'Массовка на стадионе', c:['#023e8a','#48cae4'], img:''},
+  text:'На улице начался ливень, а у тебя запланирована массовка на стадионе.',
+  options:['Отменить мероприятие','Перенести в помещение, быстро адаптировать сценарий','Провести под дождём, закаляем детей','Сказать детям сидеть в комнатах'],
+  correct:[1],
+  hint:'План Б — признак профессионала. Дети не должны остаться без мероприятия, но и мокнуть им незачем.',
+  quips:{0:'Отменить из-за дождика? Дети: «Опять ничего не будет!» Репутация: утонула.',2:'Закаляем детей? Закаляются только нервы вожатого и очередь у медсестры.',3:'Сидеть в комнатах — это не мероприятие, а карантин.'},
+  why:[
+    ['Методика массовых мероприятий','Массовка — это не просто развлечение, это часть воспитательного процесса. Дети готовились, ждали. Отмена — это разочарование и нарушение их доверия к тебе.'],
+    ['Безопасность','Проводить мероприятие под дождём — это риск простудных заболеваний. Ты несёшь ответственность за здоровье детей.'],
+    ['Адаптивность','Профессиональный вожатый всегда имеет план Б. Если ты можешь быстро перестроить сценарий под помещение, ты показываешь детям, что проблемы — это не конец света.'],
+    ['Психологический момент','«Мы не сдаёмся!» — это важный посыл. Дети учатся на твоём примере, как реагировать на неудачи.']
+  ],
+  practice:[
+    'Быстро найти альтернативную площадку: холл, столовая, актовый зал',
+    'Адаптировать сценарий: если это были эстафеты — переделать в интеллектуальные игры или творческие конкурсы',
+    'Объяснить детям: «Ребята, природа против нас, но мы не сдаёмся! Сегодня у нас массовка в помещении, и она будет ещё круче!»',
+    'Использовать ситуацию как часть легенды: «Мы попали в шторм, но наши герои не сдаются!»',
+    'Если нет подходящего помещения — провести массовку в комнатах (игры в помещении)'
+  ],
+  vasya:'План Б — это не слабость, это профессионализм. Мем: «Вожатый — всегда готов к дождю, снегу и апокалипсису».'
+},
+{
+  id:8, theme:'Этика с коллегами', tags:['Этика с коллегами','Безопасность','Конструктивный диалог'],
+  meme:{emoji:'🤺🙅', top:'«Давай попробуем!»', bottom:'«Это опасно!»', c:['#d62828','#003049'], img:''},
+  text:'Другой вожатый предлагает провести мероприятие, которое ты считаешь опасным.',
+  options:['Согласиться, чтобы не конфликтовать','Публично отказать и сказать, что он не прав','Обсудить риски наедине, предложить альтернативу','Пойти жаловаться директору'],
+  correct:[2],
+  hint:'Безопасность — приоритет №1, но коллеге нужно сохранить лицо. Начни с диалога.',
+  quips:{0:'Согласиться ради мира — а потом объяснять травматологу, что КТД был «мирный».',1:'Публичное «ты не прав» — и вот уже два вожатых спорят на глазах у отряда.',3:'Сразу к директору? Начни хотя бы с разговора, а то прослывёшь стукачом.'},
+  why:[
+    ['Безопасность детей — приоритет №1','Если ты согласился на опасное мероприятие, ты несёшь ответственность за травмы детей. Никакая «корпоративная этика» не стоит здоровья ребёнка.'],
+    ['Почему не публично отказать','Это унижает коллегу и разрушает командную работу. Дети видят конфликт и теряют доверие к вам обоим.'],
+    ['Почему не жаловаться директору','Это эскалация. Сначала нужно попробовать решить вопрос внутри команды. Жалоба — крайняя мера, если коллега не слышит аргументов.'],
+    ['Конструктивный диалог','Обсуждение наедине позволяет коллеге сохранить лицо. Ты не атакуешь его, а предлагаешь решение: «Я понимаю, идея крутая, но есть риски. Давай сделаем так, чтобы было и круто, и безопасно».']
+  ],
+  practice:[
+    'Не соглашаться сразу, но и не отказывать публично: «Интересная идея, давай обсудим детали позже»',
+    'После встречи подойти: «Слушай, я переживаю за [конкретный риск]. Давай подумаем, как сделать это безопаснее»',
+    'Предложить альтернативу: «А что если мы сделаем то же самое, но с дополнительными мерами безопасности?»',
+    'Если коллега настаивает: «Я не могу согласиться, потому что отвечаю за безопасность детей. Давай обратимся к старшему вожатому за советом»',
+    'Если коллега всё равно проводит опасное мероприятие — сообщить старшему вожатому'
+  ],
+  vasya:'Безопасность детей — приоритет. Но и унижать коллегу не нужно. Конструктивный диалог — твой инструмент.'
+},
+{
+  id:9, theme:'КТД', tags:['КТД','Мотивация','Обратная связь'],
+  meme:{emoji:'😑🥱', top:'«Это скучно, мы не хотим»', bottom:'А я так старался…', c:['#6a4c93','#ffca3a'], img:''},
+  text:'Ты подготовил крутое КТД, но дети говорят: «Это скучно, мы не хотим».',
+  options:['Заставить участвовать','Обидеться и отменить','Спросить, что они хотят, адаптировать или предложить выбор','Провести силой'],
+  correct:[2],
+  hint:'КТД — это «коллективное творческое дело». Что это значит, если коллектив не хочет?',
+  quips:{0:'Принудительное творчество — это оксюморон. Как «горячий лёд».',1:'Обидеться на отряд — сильный ход. Дети в шоке, а ты в обиде.',3:'«Провести силой» — это уже не КТД, а строевая подготовка.'},
+  why:[
+    ['Методика КТД','КТД — это коллективное творческое дело. Ключевое слово — «коллективное». Если дети не хотят участвовать, это не КТД, а принудиловка.'],
+    ['Почему не заставить','Насилие не рождает творчества. Дети будут участвовать формально, без интереса. Воспитательный эффект — ноль.'],
+    ['Почему не обижаться','Ты — взрослый. Твоя задача — не обижаться на детей, а понимать их и адаптироваться. Если ты обиделся, ты показываешь, что твои чувства важнее их интересов.'],
+    ['Дать выбор и адаптировать','Это не слабость, а профессионализм. Ты предлагаешь варианты в рамках своей методики. Возможно, твоё КТД действительно скучное. Дети — честные критики: если они говорят «скучно», значит, нужно что-то менять.']
+  ],
+  practice:[
+    'Не обижаться, не повышать голос',
+    'Спросить: «Понятно. А что вам интересно? Что бы вы хотели сделать?»',
+    'Предложить альтернативы: «Окей, давайте тогда вот это. Или вот это. Выбирайте»',
+    'Если дети предлагают что-то разумное — согласиться',
+    'Если дети предлагают что-то невозможное — объяснить почему и предложить компромисс',
+    'В будущем: учитывать интересы детей при планировании КТД'
+  ],
+  vasya:'Дети — не солдаты. Их интерес — это 50% успеха. Дай им выбор, но в рамках своей методики.'
+},
+{
+  id:10, theme:'Финал: всё сразу', tags:['Стресс-менеджмент','Приоритеты','Команда'],
+  meme:{emoji:'🤯🔥', top:'Родитель + коллега + бунт', bottom:'Всё. Сразу.', c:['#e63946','#1d3557'], img:''},
+  text:'Родитель требует, чтобы ребёнок не участвовал в мероприятии. Коллега критикует твою работу. Дети бунтуют. Что делаешь?',
+  options:['Уволиться','Глубоко вдохнуть, расставить приоритеты: безопасность → этика → методика','Послать всех','Ничего не делать'],
+  correct:[1],
+  hint:'Подумай про порядок приоритетов: безопасность → этика → методика. И про дыхание.',
+  quips:{0:'Увольняться посреди смены — эффектно. Но проблемы поедут за тобой автобусом.',2:'Послать всех — и остаться один на один с отрядом. Весело, но недолго.',3:'Ничего не делать — стратегия страуса. Мем: «Это нормально», а вокруг всё горит.'},
+  why:[
+    ['Стресс-менеджмент','Вожатый — это работа с высоким уровнем стресса. Ты не можешь реагировать эмоционально на каждую проблему. Нужно уметь останавливаться, дышать, анализировать.'],
+    ['Приоритеты','1) Безопасность — всегда №1. Если ребёнок в опасности, всё остальное подождёт. 2) Этика — как ты общаешься с детьми, родителями, коллегами. Это основа доверия. 3) Методика — как ты проводишь мероприятия. Это важно, но не критично.'],
+    ['Почему не уволиться и не послать всех','Увольнение — это бегство: проблемы будут всегда, и их надо учиться решать. А «послать всех» разрушит все отношения. Ты профессионал, а не подросток.'],
+    ['Почему не бездействовать','Проблемы не решаются сами. Если ты ничего не делаешь, ситуация ухудшается.']
+  ],
+  practice:[
+    'Остановиться, сделать 3 глубоких вдоха',
+    'Расставить приоритеты: «Что сейчас самое важное? Безопасность ребёнка? Тогда занимаюсь этим первым»',
+    'Разделить задачи: «Родитель — это потом. Коллега — это вечером. Дети — это сейчас»',
+    'Обратиться за помощью: «Старший вожатый, мне нужна помощь. Не справляюсь»',
+    'Помнить: ты не один. Команда — твоя опора.'
+  ],
+  vasya:'Ты — вожатый. Ты — скала. Но помни: ты тоже человек. Обратись за поддержкой к старшему вожатому, если нужно.'
+}
+];
+
+var SECRET = {
+  id:'★', theme:'🥚 Секретный уровень: Ночь перед «Зарницей»', tags:['Самозабота','Делегирование','Безопасность'],
+  meme:{emoji:'☕🥱', top:'03:00. Пятая кружка', bottom:'А в 9:00 — «Зарница»', c:['#1b1b3a','#693668'], img:''},
+  text:'03:00. Вася (то есть ты) не спит: перепроверяет списки, клеит эмблемы и пьёт пятую кружку кофе. В 7:00 подъём, в 9:00 — «Зарница» на весь лагерь. Что делает настоящий профи?',
+  options:['Допить кофе и клеить эмблемы до утра','Передать часть задач напарнику и лечь спать: выспавшийся вожатый безопаснее','Разбудить весь отряд: пусть помогают, раз уж не спят','Написать в чат вожатых: «Я не сплю, и вы не спите»'],
+  correct:[1],
+  hint:'Вожатый — главный ресурс отряда. А ресурс нужно беречь.',
+  quips:{0:'Кофейный героизм заканчивается на «Зарнице», когда ты путаешь «красных» с «синими».',2:'Будить детей ради эмблем? Тихий час у них теперь вместо твоего сна.',3:'Групповой чат в 3 ночи — лучший способ нажить коллективных врагов.'},
+  why:[
+    ['Безопасность','Усталость — это ошибки: невнимательность, раздражительность, замедленная реакция. А на «Зарнице» бегают сотни детей. Невыспавшийся вожатый — риск для отряда.'],
+    ['Командная работа','Делегировать — не слабость, а профессионализм. Напарник может доделать эмблемы, а ты — взять на себя утренний маршрут.'],
+    ['Забота о ресурсе','Вожатый — главный ресурс отряда. Выгоревший вожатый не сможет ни провести КТД, ни услышать ребёнка.'],
+    ['Этика','Права детей на сон никто не отменял. Использовать детей как «рабочую силу» посреди ночи недопустимо.']
+  ],
+  practice:[
+    'Оценить, что реально критично к утру, а что можно упростить',
+    'Разделить задачи с напарником: «Ты доделай эмблемы, я утром веду маршрут»',
+    'Поставить будильник и лечь спать — даже 4 часа лучше, чем ноль',
+    'Если не спится — хотя бы полежать в темноте без экрана',
+    'После смены обсудить со старшим вожатым распределение нагрузки'
+  ],
+  vasya:'Я это знаю, потому что я — это ты. Спи, герой. «Зарница» подождёт.'
+};
+
+var INTRO_LINES = [
+  'Привет! Я Вася — вожатый с семью сменами стажа и нулём нервных клеток.',
+  'Сегодня у нас трудный день. Ну, как обычно.',
+  'Голосуйте честно: за каждый неверный ответ я буду шутить. Больно.',
+  'Готовы выжить в смене? Тогда достаём телефоны и сканируем QR!'
+];
+var CHATTER = [
+  'Тик-так. Дети ждать не любят. Особенно ужин.',
+  'Кто ещё не проголосовал — доставайте телефоны, не стесняйтесь!',
+  'Я бы подсказал, но у меня тихий час.',
+  'Помните: у каждого вожатого есть план Б. А у лучших — ещё и план В.',
+  'Голосуем! Иначе я спою «Катюшу» без аккомпанемента.',
+  'Мем дня: «Когда всё идёт не по плану, но ты вожатый».'
+];
+var PASS_LINES = ['Это по-нашему! Вожатый года, не иначе!','Зал знает толк в вожатском деле. Беру в штат!','Идеально! Даже старший вожатый бы кивнул.','Вот это команда! Ставлю всем по пятёрке за поведение.'];
+var WRONG_LINES = ['Эм… Это был смелый выбор. Смелый, но неверный.','Зал, вы сейчас серьёзно? Я же просто хотел спокойную смену.','За такие ответы выдают значок «Мужество». Но очков он не даёт.','Я сделаю вид, что этого не видел. Попробуем ещё раз!'];
+var MOODS = {idle:'🧑‍🏫', think:'🤔', happy:'🥳', sad:'😵‍💫', shock:'😱', cool:'😎'};
+
+/* =====================================================================
+   УТИЛИТЫ
+   ===================================================================== */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rnd(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function rand(n){ var s='',c='abcdefghijkmnpqrstuvwxyz23456789'; for(var i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+function loadScript(urls){
+  return new Promise(function(resolve){
+    var i=0;
+    (function next(){
+      if(i>=urls.length) return resolve(false);
+      var s=document.createElement('script'); s.src=urls[i++];
+      s.onload=function(){ resolve(true); };
+      s.onerror=function(){ s.remove(); next(); };
+      document.head.appendChild(s);
+    })();
+  });
+}
+var toastTimer;
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },3500); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+/* =====================================================================
+   ЗВУК
+   ===================================================================== */
+var actx=null, soundOn=true;
+function ac(){
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(actx&&actx.state==='suspended') actx.resume();
+  return actx;
+}
+function tone(freq,dur,type,vol,delay,slideTo){
+  var a=ac(); if(!a||!soundOn) return;
+  var o=a.createOscillator(), g=a.createGain(), t=a.currentTime+(delay||0);
+  o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||.15,t+.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+.05);
+}
+var sfx={
+  ok:function(){ [523,659,784,1047].forEach(function(f,i){ tone(f,.2,'triangle',.2,i*.1); }); },
+  bad:function(){ tone(240,.55,'sawtooth',.16,0,80); },
+  tick:function(){ tone(880,.06,'square',.05); },
+  start:function(){ tone(440,.12,'sine',.15); tone(660,.2,'sine',.15,.12); },
+  win:function(){ [523,659,784,1047,784,1047,1319].forEach(function(f,i){ tone(f,.22,'triangle',.2,i*.12); }); }
+};
+
+/* =====================================================================
+   СОСТОЯНИЕ ХОСТА
+   ===================================================================== */
+var state = fresh();
+function fresh(){ return {idx:0,attempt:1,sAttempt:1,results:[],secretDone:false,secretResult:null,secretActive:false,secretPending:false,secretReturn:null,phase:'intro'}; }
+function loadState(){
+  try{
+    var d=JSON.parse(lsGet(LS_KEY)||'null');
+    if(d){ state.idx=d.idx||0; state.attempt=d.attempt||1; state.results=d.results||[]; state.secretDone=!!d.secretDone; state.secretResult=d.secretResult||null; }
+  }catch(e){}
+}
+function save(){ lsSet(LS_KEY,JSON.stringify({idx:state.idx,attempt:state.attempt,results:state.results,secretDone:state.secretDone,secretResult:state.secretResult})); }
+function current(){ return state.secretActive?SECRET:SITUATIONS[state.idx]; }
+function getAttempt(){ return state.secretActive?state.sAttempt:state.attempt; }
+function setAttempt(n){ if(state.secretActive) state.sAttempt=n; else state.attempt=n; }
+
+var votes=new Map(), voteSeq=0, votingOpen=false, endsAt=0, paused=false, pausedRem=0;
+var timerId=null, chatterId=null, lastVerdict=null, lastTickSec=-1, lastBeat=0, runToken=0, botSeq=0;
+
+/* =====================================================================
+   СЕТЬ (хост)
+   ===================================================================== */
+var net={peer:null,hostId:null,ready:false,status:'connecting',voters:new Map(),tries:0};
+var qrReady=false;
+
+function initHostNet(){
+  loadScript(QR_URLS).then(function(ok){ qrReady=ok&&typeof QRCode!=='undefined'; renderQRs(); });
+  window.addEventListener('storage',onStorage);
+  loadScript(PEER_URLS).then(function(ok){
+    if(!ok||typeof Peer==='undefined'){ setNet('local'); return; }
+    startPeer();
+  });
+}
+function startPeer(){
+  net.hostId='vozh-'+rand(8);
+  try{ net.peer=new Peer(net.hostId); }catch(e){ setNet('local'); return; }
+  net.peer.on('open',function(){ net.ready=true; setNet('online'); renderQRs(); });
+  net.peer.on('connection',function(conn){
+    conn.on('data',function(d){ onNetMessage(d,conn); });
+    conn.on('open',function(){ try{ conn.send({type:'state',state:publicState()}); }catch(e){} });
+    conn.on('close',function(){ net.voters.forEach(function(v,k){ if(v.conn===conn) net.voters.delete(k); }); updateCounts(); });
+  });
+  net.peer.on('disconnected',function(){ try{ net.peer.reconnect(); }catch(e){} });
+  net.peer.on('error',function(err){
+    if(err&&err.type==='unavailable-id'&&net.tries<3){ net.tries++; try{ net.peer.destroy(); }catch(e){} startPeer(); return; }
+    if(!net.ready) setNet('error');
+  });
+}
+function setNet(s){
+  net.status=s;
+  var t={online:'🟢 Онлайн: телефоны подключаются через интернет',local:'🟡 Автономный режим: нет доступа к сети — голосование только в соседних вкладках этого браузера',error:'🔴 Нет связи с сервером PeerJS. Проверьте интернет и перезагрузите страницу',connecting:'⏳ Подключаемся…'}[s];
+  $('netStatus').textContent=t;
+}
+function registerVoter(id,conn,via){
+  if(!id) return;
+  var v=net.voters.get(id)||{};
+  v.conn=conn||v.conn||null; v.via=via||v.via||'peer'; v.last=Date.now();
+  net.voters.set(id,v); updateCounts();
+}
+function onNetMessage(d,conn){
+  if(!d||typeof d!=='object') return;
+  if(d.type==='hello'){ registerVoter(d.voterId,conn,'peer'); try{ conn.send({type:'state',state:publicState()}); }catch(e){} }
+  else if(d.type==='vote'){ registerVoter(d.voterId,conn,'peer'); acceptVote(d.voterId,d.seq,d.choice); }
+}
+function onStorage(e){
+  if(!e.newValue) return;
+  try{
+    if(e.key==='vz_vote'){ var d=JSON.parse(e.newValue); registerVoter(d.voterId,null,'local'); acceptVote(d.voterId,d.seq,d.choice); }
+    else if(e.key==='vz_hello'){ var h=JSON.parse(e.newValue); registerVoter(h.voterId,null,'local'); broadcastState(); }
+  }catch(_){}
+}
+function acceptVote(voterId,seq,choice){
+  if(!votingOpen||seq!==voteSeq||paused) return;
+  var s=current();
+  if(!s||typeof choice!=='number'||choice%1!==0||choice<0||choice>=s.options.length) return;
+  votes.set(String(voterId),choice); updateBars(); updateCounts();
+}
+function remainingSec(){ return paused?Math.ceil(pausedRem/1000):Math.max(0,Math.ceil((endsAt-Date.now())/1000)); }
+function publicState(){
+  var s=current(), play=(state.phase==='voting'||state.phase==='result')&&s;
+  var phase='wait'; if(state.phase==='voting'&&votingOpen) phase='open'; else if(state.phase==='result') phase='closed';
+  return {phase:phase,seq:voteSeq,n:state.idx+1,total:SITUATIONS.length,secret:state.secretActive,theme:play?s.theme:'',text:play?s.text:'',options:play?s.options:[],attempt:getAttempt(),remaining:remainingSec(),paused:paused,verdict:lastVerdict};
+}
+function broadcastState(){
+  var st=publicState();
+  net.voters.forEach(function(v){ if(v.conn&&v.conn.open){ try{ v.conn.send({type:'state',state:st}); }catch(e){} } });
+  var o=JSON.parse(JSON.stringify(st)); o._t=Date.now()+Math.random();
+  lsSet('vz_state',JSON.stringify(o));
+}
+function updateCounts(){
+  var n=net.voters.size;
+  $('votersIntro').textContent=n; $('votersCount').textContent=n; $('votesCount').textContent=votes.size;
+}
+
+/* QR */
+function baseUrl(){
+  var saved=lsGet(LS_URL); if(saved) return saved.split('#')[0];
+  if(location.protocol==='http:'||location.protocol==='https:') return location.origin+location.pathname;
+  return '';
+}
+function voteUrl(){
+  var b=baseUrl(); if(!b||!net.ready) return '';
+  return b+'#vote='+net.hostId;
+}
+function renderQRs(){
+  var url=voteUrl(), needUrl=!baseUrl();
+  $('urlSetup').classList.toggle('hidden',!needUrl && location.protocol!=='file:');
+  [['qrIntro',230,'linkIntro'],['qrSide',170,'linkSide']].forEach(function(c){
+    var box=$(c[0]); box.innerHTML='';
+    if(needUrl){ box.innerHTML='<div class="qr-ph">Укажите адрес игры<br>(см. ниже)</div>'; }
+    else if(!url){ box.innerHTML='<div class="qr-ph">'+(net.status==='error'||net.status==='local'?'Нет связи<br>с сервером':'Подключаемся…')+'</div>'; }
+    else if(!qrReady){ box.innerHTML='<div class="qr-ph">QR не загрузился<br>Откройте ссылку вручную</div>'; }
+    else { new QRCode(box,{text:url,width:c[1],height:c[1],colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
+    $(c[2]).textContent=url;
+  });
+  $('testLink').href=location.href.split('#')[0]+'#vote=local';
+}
+
+/* =====================================================================
+   ИНТЕРФЕЙС ХОСТА
+   ===================================================================== */
+function showScreen(n){
+  ['Intro','Play','Finish'].forEach(function(x){ $('screen'+x).classList.toggle('active',x===n); });
+  window.scrollTo(0,0);
+}
+function setMood(m){
+  var e=MOODS[m]||MOODS.idle;
+  document.querySelectorAll('.vface').forEach(function(x){ x.textContent=e; x.classList.remove('hop'); void x.offsetWidth; x.classList.add('hop'); });
+}
+function say(id,text,mood){
+  var b=$(id); if(b){ b.textContent=text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  if(mood) setMood(mood);
+}
+function renderProgress(){
+  var box=$('progress'); box.innerHTML='';
+  for(var i=0;i<SITUATIONS.length;i++){
+    var d=document.createElement('span'); d.className='dot';
+    var r=state.results[i]; if(r) d.classList.add(r.status);
+    if(!state.secretActive&&i===state.idx&&state.phase!=='finish'&&state.phase!=='intro') d.classList.add('cur');
+    box.appendChild(d);
+  }
+}
+function memeHTML(m){
+  var inner = m.img ? '<img alt="" src="'+esc(m.img)+'">' : '<div class="em">'+m.emoji+'</div>';
+  return {css:'background:linear-gradient(135deg,'+m.c[0]+','+m.c[1]+')', html:inner+'<div class="cap top">'+esc(m.top)+'</div><div class="cap bot">'+esc(m.bottom)+'</div>'};
+}
+function fillMeme(el,m){ var h=memeHTML(m); el.style.cssText=h.css; el.innerHTML=h.html; }
+
+function goIntro(){
+  state.phase='intro'; stopTimer(); votingOpen=false; lastVerdict=null;
+  showScreen('Intro'); renderProgress();
+  say('introBubble',rnd(INTRO_LINES),'idle');
+  var inProgress = state.idx>0 && state.idx<SITUATIONS.length;
+  $('btnContinue').classList.toggle('hidden',!(inProgress||state.idx>=SITUATIONS.length));
+  $('btnContinue').textContent = state.idx>=SITUATIONS.length ? '🏆 Показать итоги' : '⏩ Продолжить (ситуация '+(state.idx+1)+')';
+  $('btnStart').textContent = inProgress ? '🔄 Новая игра' : '▶ Начать игру';
+  updateCounts(); broadcastState();
+}
+function newGame(){
+  state=fresh(); save(); startSituation();
+}
+
+function splash(title,sub,ms){
+  return new Promise(function(res){
+    var el=$('splash'); el.innerHTML='<div><div class="splash-title">'+esc(title)+'</div><div class="splash-sub">'+esc(sub)+'</div></div>';
+    el.classList.add('show');
+    setTimeout(function(){ el.classList.remove('show'); setTimeout(res,320); },ms||1500);
+  });
+}
+function confetti(){
+  var box=$('confetti'), cols=['#ff9f1c','#2ec4b6','#ef476f','#ffd166','#4d96ff','#ff6b9d'];
+  for(var i=0;i<90;i++){
+    var p=document.createElement('i');
+    p.style.left=Math.random()*100+'vw'; p.style.background=rnd(cols);
+    p.style.animationDuration=(2.5+Math.random()*2.5)+'s'; p.style.animationDelay=(Math.random()*.8)+'s';
+    box.appendChild(p);
+  }
+  setTimeout(function(){ box.innerHTML=''; },6000);
+}
+
+function startSituation(){
+  var s=current(), token=++runToken;
+  stopTimer(); votingOpen=false; paused=false; lastVerdict=null;
+  state.phase='voting'; save();
+  showScreen('Play');
+  $('resultPanel').classList.add('hidden'); $('resultPanel').innerHTML='';
+  $('playBtns').classList.remove('hidden');
+  votes=new Map(); voteSeq++;
+  fillMeme($('meme'),s.meme);
+  $('chipTheme').textContent=s.theme;
+  $('chipAttempt').textContent='Попытка '+getAttempt()+' из '+MAX_ATTEMPTS;
+  $('chipMulti').classList.toggle('hidden',!s.multi);
+  $('sitText').textContent=s.text;
+  buildOptions(); updateBars(); renderProgress(); updateCounts();
+  $('timer').textContent=TOTAL_MS/1000; $('timer').classList.remove('warn'); $('timerFill').style.width='100%';
+  say('sideBubble','Читаем ситуацию и голосуем!','think');
+  broadcastState();
+  var att=getAttempt();
+  var p = att===1 ? splash(state.secretActive?'🥚 СЕКРЕТНЫЙ УРОВЕНЬ':'Ситуация '+(state.idx+1)+' из '+SITUATIONS.length, s.theme) : splash('Попытка '+att+' из '+MAX_ATTEMPTS,'Соберитесь, вожатые!');
+  p.then(function(){
+    if(token!==runToken) return;
+    window.scrollTo(0,0); sfx.start(); startTimer();
+  });
+}
+function buildOptions(){
+  var s=current(), box=$('options'); box.innerHTML=''; box.classList.remove('locked');
+  s.options.forEach(function(o,i){
+    var d=document.createElement('div'); d.className='opt';
+    d.innerHTML='<div class="fill"></div><div class="letter">'+LETTERS[i]+'</div><div class="txt">'+esc(o)+'</div><div class="num"><span class="cnt">0</span><small class="pct"> · 0%</small></div>';
+    d.addEventListener('click',function(){ if(votingOpen&&!paused){ votes.set('host',i); updateBars(); updateCounts(); } });
+    box.appendChild(d);
+  });
+}
+function tally(){
+  var s=current(), c=s.options.map(function(){ return 0; });
+  votes.forEach(function(ch){ if(c[ch]!==undefined) c[ch]++; });
+  return c;
+}
+function updateBars(final,reveal){
+  var s=current(), counts=tally(), total=counts.reduce(function(a,b){ return a+b; },0);
+  Array.prototype.forEach.call($('options').children,function(d,i){
+    var pct=total?Math.round(counts[i]/total*100):0;
+    d.querySelector('.fill').style.width=pct+'%';
+    d.querySelector('.cnt').textContent=counts[i];
+    d.querySelector('.pct').textContent=' · '+pct+'%';
+    d.classList.remove('correct','wrong');
+    if(final&&reveal) d.classList.add(s.correct.indexOf(i)>=0?'correct':'wrong');
+  });
+  if(final) $('options').classList.add('locked');
+}
+
+/* таймер */
+function startTimer(){
+  endsAt=Date.now()+TOTAL_MS; votingOpen=true; paused=false; lastTickSec=-1; lastBeat=Date.now();
+  clearInterval(timerId); timerId=setInterval(tick,200);
+  clearInterval(chatterId); chatterId=setInterval(function(){ if(votingOpen&&!paused) say('sideBubble',rnd(CHATTER),'think'); },14000);
+  tick(); broadcastState();
+}
+function stopTimer(){ clearInterval(timerId); clearInterval(chatterId); timerId=null; chatterId=null; }
+function tick(){
+  if(!votingOpen||paused) return;
+  var rem=Math.max(0,endsAt-Date.now()), sec=Math.ceil(rem/1000);
+  $('timer').textContent=sec; $('timerFill').style.width=(rem/TOTAL_MS*100)+'%';
+  $('timer').classList.toggle('warn',sec<=10);
+  if(sec<=10&&sec>0&&sec!==lastTickSec){ lastTickSec=sec; sfx.tick(); }
+  if(Date.now()-lastBeat>5000){ lastBeat=Date.now(); broadcastState(); }
+  if(rem<=0) resolveVoting('timeout');
+}
+
+/* подсказка / пропуск */
+function openHint(){
+  if(!votingOpen||paused) return;
+  paused=true; pausedRem=Math.max(0,endsAt-Date.now()); broadcastState();
+  var s=current();
+  $('modalBox').innerHTML='<h2>🤷 Не знаешь? Держи подсказку</h2><div class="hint">💡 '+esc(s.hint)+'</div><p style="color:#c5cee0">Таймер на паузе. Можно продолжить голосование или пропустить ситуацию — Вася всё разберёт.</p><div class="btnrow"><button class="btn good" id="mdGo">Понятно, продолжаем</button><button class="btn alt" id="mdSkip">⏭ Пропустить ситуацию</button></div>';
+  $('modal').classList.remove('hidden');
+  $('mdGo').onclick=function(){ closeModal(); paused=false; endsAt=Date.now()+pausedRem; broadcastState(); };
+  $('mdSkip').onclick=function(){ closeModal(); paused=false; resolveVoting('skip'); };
+}
+function closeModal(){ $('modal').classList.add('hidden'); }
+
+/* итог голосования */
+function resolveVoting(reason){
+  if(!votingOpen) return;
+  stopTimer(); votingOpen=false; paused=false; state.phase='result';
+  var s=current(), counts=tally(), total=counts.reduce(function(a,b){ return a+b; },0);
+  var good=0; s.correct.forEach(function(i){ good+=counts[i]; });
+  var share=total?good/total:0, att=getAttempt(), outcome;
+  if(reason==='skip') outcome='skip';
+  else if(total===0) outcome='none';
+  else if(share>0.5) outcome='pass';
+  else if(att<MAX_ATTEMPTS) outcome='retry';
+  else outcome='fail';
+  lastVerdict=outcome;
+  var status = outcome==='pass' ? (att===1?'first':'retry') : outcome==='fail' ? 'failed' : outcome==='skip' ? 'skipped' : null;
+  if(status){
+    var rec={status:status,attempts:att};
+    if(state.secretActive) state.secretResult=rec; else state.results[state.idx]=rec;
+  }
+  save();
+  var reveal=(outcome==='pass'||outcome==='fail'||outcome==='skip');
+  updateBars(true,reveal);
+  $('playBtns').classList.add('hidden');
+  $('timer').classList.remove('warn');
+  renderResult(outcome,counts,total,share,reveal);
+  if(outcome==='pass'){ sfx.ok(); confetti(); }
+  else if(outcome==='retry'||outcome==='fail'){ sfx.bad(); }
+  renderProgress(); broadcastState();
+}
+function renderResult(outcome,counts,total,share,reveal){
+  var s=current(), att=getAttempt(), pct=Math.round(share*100), box=$('resultPanel');
+  var emoji,title,sub,mood,vline;
+  if(outcome==='pass'){ emoji='🎉'; title='Верно!'; sub='За правильный ответ проголосовало '+pct+'% зала'+(att>1?' (с попытки №'+att+')':' с первой попытки')+'.'; mood='happy'; vline=rnd(PASS_LINES); }
+  else if(outcome==='retry'){
+    emoji='😅'; title='Мимо!'; sub='За верный ответ — '+pct+'% (нужно больше 50%). Использовано попыток: '+att+' из '+MAX_ATTEMPTS+'.'; mood='sad';
+    var wrongTop=-1,mx=0; counts.forEach(function(c,i){ if(s.correct.indexOf(i)<0&&c>mx){ mx=c; wrongTop=i; } });
+    vline=(wrongTop>=0&&s.quips[wrongTop]?s.quips[wrongTop]:rnd(WRONG_LINES));
+  }
+  else if(outcome==='fail'){ emoji='😵'; title='Попытки закончились'; sub='За верный ответ — '+pct+'%. Не страшно: сейчас Вася разберёт полёт, и идём дальше.'; mood='sad'; vline='Бывает! Главное — разобрать и запомнить. На ошибках учатся даже вожатые.'; }
+  else if(outcome==='skip'){ emoji='🤷'; title='Ситуация пропущена'; sub='Ничего страшного — вот разбор.'; mood='idle'; vline='Пропускаем так пропускаем. Зато разбор — лучше всякой шпаргалки!'; }
+  else { emoji='😴'; title='Никто не проголосовал'; sub='Попытка не потрачена — давайте ещё раз.'; mood='shock'; vline='Тишина… Даже кузнечики в лагере громче. Голосуйте, пожалуйста!'; }
+  var h='<div class="panel verdict '+outcome+(outcome==='retry'||outcome==='fail'?' shake':'')+'"><div class="v-emoji">'+emoji+'</div><div><h2>'+title+'</h2><p>'+esc(sub)+'</p></div></div>';
+  if(outcome==='retry'){
+    h+='<div class="panel vquote"><div class="qe">🧑‍🏫</div><p>«'+esc(vline)+'»</p></div>';
+    h+='<div class="panel"><b>Правильный ответ пока секрет 🤫</b> Обсудите в зале, почему выбранный вариант не сработал, и голосуйте заново.</div>';
+    if(att>=2) h+='<div class="panel hintbox">💡 <b>Подсказка от Васи:</b> '+esc(s.hint)+'</div>';
+  }
+  if(reveal){
+    h+='<div class="panel"><span class="chip theme">📚 Связь с теорией</span>'+s.tags.map(function(t){ return '<span class="chip">'+esc(t)+'</span>'; }).join('')+'<p style="margin-top:.5rem"><b>Правильный ответ:</b> '+s.correct.map(function(i){ return LETTERS[i]+') '+esc(s.options[i]); }).join(' &nbsp;и&nbsp; ')+'</p></div>';
+    h+='<div class="analysis"><div class="panel"><h3>🧠 Почему именно так</h3><ul>'+s.why.map(function(w){ return '<li><b>'+esc(w[0])+':</b> '+esc(w[1])+'</li>'; }).join('')+'</ul></div>';
+    h+='<div class="panel"><h3>🛠 Что делать на практике</h3><ol>'+s.practice.map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ol></div></div>';
+    h+='<div class="panel vquote"><div class="qe">🧑‍🏫</div><p><b>Комментарий Васи:</b> «'+esc(s.vasya)+'»</p></div>';
+  }
+  var btn, label;
+  if(outcome==='retry'){ label='🔁 Попытка '+(att+1)+' из '+MAX_ATTEMPTS; }
+  else if(outcome==='none'){ label='🔁 Голосуем ещё раз'; }
+  else { label = (state.secretActive||state.idx<SITUATIONS.length-1) ? 'Дальше ▶' : '🏆 К итогам'; }
+  h+='<div class="btnrow"><button class="btn big" id="btnNext">'+label+'</button></div>';
+  box.innerHTML=h; box.classList.remove('hidden');
+  $('btnNext').onclick=function(){
+    ac();
+    if(outcome==='retry'){ setAttempt(att+1); startSituation(); }
+    else if(outcome==='none'){ startSituation(); }
+    else advance();
+  };
+  say('sideBubble',outcome==='pass'||outcome==='fail'||outcome==='skip'?s.vasya:vline,mood);
+  setTimeout(function(){ if(state.phase==='result') box.scrollIntoView({behavior:'smooth',block:'start'}); },1400);
+}
+
+/* переходы */
+function advance(){
+  if(state.secretActive){
+    state.secretActive=false; state.secretDone=true;
+    var r=state.secretReturn; state.secretReturn=null; save();
+    if(r==='intro'){ goIntro(); return; }
+    if(r==='finish'){ goFinish(); return; }
+    proceed(); return;
+  }
+  state.idx++; state.attempt=1; save();
+  if(state.secretPending){
+    state.secretPending=false; state.secretActive=true; state.sAttempt=1;
+    state.secretReturn = state.idx>=SITUATIONS.length ? 'finish' : 'game';
+    startSituation(); return;
+  }
+  proceed();
+}
+function proceed(){ if(state.idx>=SITUATIONS.length) goFinish(); else startSituation(); }
+
+function goFinish(){
+  state.phase='finish'; stopTimer(); votingOpen=false; lastVerdict=null;
+  showScreen('Finish'); renderProgress();
+  var f=0,r=0,x=0,k=0;
+  state.results.forEach(function(q){ if(!q) return; if(q.status==='first') f++; else if(q.status==='retry') r++; else if(q.status==='failed') x++; else if(q.status==='skipped') k++; });
+  $('finStats').innerHTML=
+    '<div class="panel stat"><b style="color:#2ec4b6">'+f+'</b><span>с первой попытки</span></div>'+
+    '<div class="panel stat"><b style="color:#ffd166">'+r+'</b><span>с повторных попыток</span></div>'+
+    '<div class="panel stat"><b style="color:#ef476f">'+x+'</b><span>не угадали за 3 попытки</span></div>'+
+    '<div class="panel stat"><b style="color:#8d99ae">'+k+'</b><span>пропущено</span></div>';
+  $('finRank').textContent = f>=8?'Звание: Легенда лагеря 🔥':(f>=5?'Звание: Опытный вожатый 💪':'Звание: Стажёр с большим сердцем ❤️');
+  fillMeme($('finMeme'),{emoji:'🏕️😎🔥',top:'Когда ты выжил в смене',bottom:'И готов к следующему лету',c:['#ff9f1c','#2ec4b6'],img:''});
+  $('finSecret').classList.toggle('hidden',!state.secretDone);
+  say('finishBubble','Поздравляю! Вы выжили в смене. Теперь можно и в отпуск… до следующего лета.','happy');
+  sfx.win(); confetti(); setTimeout(confetti,2200);
+  save(); broadcastState();
+}
+
+/* пасхалка */
+function triggerSecret(){
+  if(state.secretActive||state.secretPending) return 'Секретный уровень уже в пути 🥚';
+  if(state.phase==='voting'||state.phase==='result'){
+    state.secretPending=true; toast('🥚 Секретный уровень начнётся после текущей ситуации!');
+    return 'Секретный уровень начнётся после текущей ситуации 🥚';
+  }
+  state.secretReturn=state.phase==='finish'?'finish':'intro';
+  state.secretActive=true; state.sAttempt=1;
+  toast('🥚 Секретный уровень активирован!');
+  startSituation();
+  return 'Секретный уровень активирован 🥚';
+}
+function setupEasterEgg(){
+  try{ Object.defineProperty(window,'ВАСЯ',{configurable:true,get:function(){ return triggerSecret(); }}); }catch(e){}
+  try{ console.log('%c🏕️ Вожатый Вася на связи. Знаешь кодовое слово? Введи имя вожатого заглавными буквами.','font-size:15px;font-weight:bold;color:#ff9f1c'); }catch(e){}
+  var seq=['KeyD','KeyF','KeyC','KeyZ'], pos=0;
+  document.addEventListener('keydown',function(e){
+    if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+    if(e.code===seq[pos]){ pos++; if(pos===seq.length){ pos=0; triggerSecret(); } } else { pos = e.code===seq[0]?1:0; }
+    if((e.key==='Enter'||e.key==='ArrowRight')&&state.phase==='result'){ var b=$('btnNext'); if(b) b.click(); }
+  });
+}
+
+/* =====================================================================
+   ЗАПУСК ХОСТА
+   ===================================================================== */
+function initHost(){
+  $('host').classList.remove('hidden');
+  loadState();
+  $('btnStart').onclick=function(){ ac(); newGame(); };
+  $('btnContinue').onclick=function(){ ac(); if(state.idx>=SITUATIONS.length) goFinish(); else startSituation(); };
+  $('btnAgain').onclick=function(){ ac(); newGame(); };
+  $('btnEnd').onclick=function(){ if(votingOpen&&!paused) resolveVoting('manual'); };
+  $('btnHint').onclick=openHint;
+  $('btnSound').onclick=function(){ soundOn=!soundOn; $('btnSound').textContent=soundOn?'🔊':'🔇'; if(soundOn) sfx.start(); };
+  $('btnFs').onclick=function(){ var d=document.documentElement; if(!document.fullscreenElement){ if(d.requestFullscreen) d.requestFullscreen(); } else { document.exitFullscreen(); } };
+  $('btnReset').onclick=function(){
+    if(!confirm('Сбросить весь прогресс и вернуться на стартовый экран?')) return;
+    state=fresh(); save(); runToken++; goIntro();
+  };
+  $('btnBots').onclick=function(){
+    if(!votingOpen||paused){ toast('Сначала начните голосование 🙂'); return; }
+    var s=current();
+    for(var i=0;i<10;i++){
+      var ch = Math.random()<0.6 ? s.correct[Math.floor(Math.random()*s.correct.length)] : Math.floor(Math.random()*s.options.length);
+      var id='bot-'+(++botSeq); net.voters.set(id,{via:'bot',last:Date.now()});
+      votes.set(id,ch);
+    }
+    updateBars(); updateCounts();
+  };
+  $('urlSave').onclick=function(){
+    var v=$('urlInput').value.trim();
+    if(!/^https?:\/\//i.test(v)){ toast('Адрес должен начинаться с http:// или https://'); return; }
+    lsSet(LS_URL,v); renderQRs(); toast('Адрес сохранён');
+  };
+  $('urlInput').value=lsGet(LS_URL)||'';
+  setupEasterEgg();
+  goIntro();
+  renderQRs();
+  initHostNet();
+  window.addEventListener('pagehide',function(){ save(); });
+}
+
+/* =====================================================================
+   УЧАСТНИК (телефон)
+   ===================================================================== */
+function initVoter(hostId){
+  $('voter').classList.remove('hidden'); document.title='Голосование — Вожатый';
+  var vid=lsGet(LS_VOTER); if(!vid){ vid='v'+rand(10); lsSet(LS_VOTER,vid); }
+  var cur=null, my=null, endLocal=0, peer=null, conn=null;
+
+  function setStatus(cls,txt){ var e=$('vStatus'); e.className='v-status '+(cls||''); e.textContent=txt; }
+  function sendVote(choice){
+    var msg={type:'vote',voterId:vid,seq:cur.seq,choice:choice};
+    if(hostId==='local'){ lsSet('vz_vote',JSON.stringify({voterId:vid,seq:cur.seq,choice:choice,t:Math.random()})); }
+    else if(conn&&conn.open){ try{ conn.send(msg); }catch(e){} }
+  }
+  function render(){
+    var b=$('vBody'), st=cur;
+    if(!st){ b.innerHTML='<div class="v-wait"><span class="big">⏳</span>Подключаемся к игре…</div>'; return; }
+    if(st.phase==='open'){
+      var voted = my&&my.seq===st.seq;
+      b.innerHTML='<div class="v-meta">'+(st.secret?'🥚 Секретный уровень':'Ситуация '+st.n+' из '+st.total)+' · попытка '+st.attempt+'/'+MAX_ATTEMPTS+'</div>'+
+        '<div class="v-timer" id="vTimer"></div><div class="v-text">'+esc(st.text)+'</div><div class="v-opts">'+
+        st.options.map(function(o,i){ return '<button class="v-opt'+(voted&&my.choice===i?' sel':'')+'" data-i="'+i+'"><b>'+LETTERS[i]+'</b><span>'+esc(o)+'</span></button>'; }).join('')+
+        '</div><div class="v-thanks'+(voted?'':' hidden')+'">✅ Спасибо, ваш голос учтён!<br><small>Можно изменить до конца таймера</small></div>';
+      Array.prototype.forEach.call(b.querySelectorAll('.v-opt'),function(btn){
+        btn.onclick=function(){
+          var i=parseInt(btn.getAttribute('data-i'),10);
+          my={seq:cur.seq,choice:i}; sendVote(i);
+          try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
+          render();
+        };
+      });
+    } else if(st.phase==='closed'){
+      var msg={pass:['🎉','Зал выбрал верно!'],retry:['😅','Не угадали — будет ещё попытка'],fail:['😵','Попытки закончились — смотрим разбор'],skip:['🤷','Ситуация пропущена'],none:['😴','Никто не проголосовал']}[st.verdict]||['👀','Голосование завершено'];
+      b.innerHTML='<div class="v-wait"><span class="big">'+msg[0]+'</span>'+msg[1]+'<br><small style="color:#c5cee0">Смотрите на главный экран 👀</small></div>';
+    } else {
+      b.innerHTML='<div class="v-wait"><span class="big">🧑‍🏫</span>Ждём следующую ситуацию…<br><small style="color:#c5cee0">Вася готовит сюрприз</small></div>';
+    }
+  }
+  function apply(st){
+    var changed = !cur || cur.seq!==st.seq || cur.phase!==st.phase;
+    if(cur&&cur.seq!==st.seq) my=null;
+    cur=st; endLocal=Date.now()+(st.remaining||0)*1000;
+    if(changed||st.phase!=='open') render();
+  }
+  setInterval(function(){
+    var t=$('vTimer'); if(!t||!cur||cur.phase!=='open') return;
+    var s = cur.paused ? cur.remaining : Math.max(0,Math.ceil((endLocal-Date.now())/1000));
+    t.textContent=(cur.paused?'⏸ ':'⏱ ')+s+' с';
+    if(s===0&&!cur.paused){ Array.prototype.forEach.call(document.querySelectorAll('.v-opt'),function(x){ x.disabled=true; }); }
+  },250);
+
+  render();
+  if(hostId==='local'){
+    setStatus('ok','Локальный режим (та же вкладка-соседка)');
+    window.addEventListener('storage',function(e){ if(e.key==='vz_state'&&e.newValue){ try{ apply(JSON.parse(e.newValue)); }catch(_){} } });
+    try{ var s0=lsGet('vz_state'); if(s0) apply(JSON.parse(s0)); }catch(_){}
+    lsSet('vz_hello',JSON.stringify({voterId:vid,t:Math.random()}));
+    return;
+  }
+  setStatus('','Подключаемся…');
+  loadScript(PEER_URLS).then(function(ok){
+    if(!ok||typeof Peer==='undefined'){ setStatus('bad','Не удалось загрузить PeerJS — проверьте интернет'); return; }
+    peer=new Peer();
+    peer.on('open',dial);
+    peer.on('disconnected',function(){ try{ peer.reconnect(); }catch(e){} });
+    peer.on('error',function(e){ setStatus('bad','Нет связи ('+((e&&e.type)||'ошибка')+'), пробуем снова…'); setTimeout(function(){ if(peer&&peer.open) dial(); },3000); });
+  });
+  function dial(){
+    try{ if(conn) conn.close(); }catch(e){}
+    conn=peer.connect(hostId,{reliable:true});
+    conn.on('open',function(){
+      setStatus('ok','✅ Подключено к игре');
+      conn.send({type:'hello',voterId:vid});
+      if(my&&cur&&my.seq===cur.seq) conn.send({type:'vote',voterId:vid,seq:cur.seq,choice:my.choice});
+    });
+    conn.on('data',function(d){ if(d&&d.type==='state') apply(d.state); });
+    conn.on('close',function(){ setStatus('bad','Связь потеряна, переподключаемся…'); setTimeout(function(){ if(peer&&peer.open) dial(); },2000); });
+  }
+}
+
+/* =====================================================================
+   СТАРТ
+   ===================================================================== */
+window.addEventListener('hashchange',function(){ location.reload(); });
+var m=location.hash.match(/vote=([\w-]+)/);
+if(m) initVoter(m[1]); else initHost();
+
+})();
+</script>
+</body>
+</html>
